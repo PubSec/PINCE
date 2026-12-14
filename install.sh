@@ -112,11 +112,11 @@ ask_pkg_mgr() {
 }
 
 # About xcb packages -> https://github.com/cdgriffith/FastFlix/wiki/Common-questions-and-problems
-PKG_NAMES_ALL="python3-pip gdb"
+PKG_NAMES_ALL="gdb"
 PKG_NAMES_DEBIAN="$PKG_NAMES_ALL python3-dev python3-venv qt6-l10n-tools libxcb-randr0 libxcb-shape0 libxcb-xkb1 libxcb-cursor0"
 PKG_NAMES_SUSE="$PKG_NAMES_ALL python3-devel qt6-tools-linguist"
 PKG_NAMES_FEDORA="$PKG_NAMES_ALL python3-devel qt6-linguist"
-PKG_NAMES_ARCH="python-pip qt6-tools gdb" # arch defaults to py3 nowadays
+PKG_NAMES_ARCH="$PKG_NAMES_ALL qt6-tools" # arch defaults to py3 nowadays
 
 INSTALL_COMMAND="install"
 
@@ -188,6 +188,15 @@ main() {
 		fi
 
 		set_install_vars "$OS_NAME"
+	fi
+
+	echo "Installing the following packages: $PKG_NAMES"
+	read -n 1 -t 120 -p "Continue? [Y|n] " INSTALL_PKGS
+
+	if [[ $INSTALL_PKGS == "n" || -z $INSTALL_PKGS ]]; then
+	    echo
+	    echo "PINCE can't function properly without those dependenices."
+	    exit 1
 	fi
 
 	sudo ${PKG_MGR} ${INSTALL_COMMAND} ${PKG_NAMES} || exit_on_error
